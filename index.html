@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tutorial Interactivo de Spring Security</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #121a2b;
+      --panel-2: #162138;
+      --card: rgba(255,255,255,0.04);
+      --text: #eef4ff;
+      --muted: #a9b7d6;
+      --border: rgba(255,255,255,0.08);
+      --primary: #6ce3b7;
+      --primary-2: #54c7ff;
+      --warning: #ffd479;
+      --success: #8ef2a4;
+      --danger: #ff9a9a;
+      --shadow: 0 18px 50px rgba(0,0,0,0.35);
+      --radius: 18px;
+      --sidebar: 320px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(108,227,183,0.14), transparent 22%),
+        radial-gradient(circle at top right, rgba(84,199,255,0.12), transparent 24%),
+        linear-gradient(180deg, #0a1020 0%, #0f1730 100%);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    h1, h2, h3, h4 { margin: 0 0 0.8rem; line-height: 1.15; }
+    p { margin: 0 0 1rem; color: var(--muted); }
+    code, pre, textarea.code-input {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: var(--sidebar) 1fr;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 1.1rem;
+      border-right: 1px solid var(--border);
+      background: rgba(10, 15, 30, 0.82);
+      backdrop-filter: blur(12px);
+      overflow-y: auto;
+    }
+
+    .brand {
+      display: flex;
+      gap: 0.9rem;
+      align-items: center;
+      margin-bottom: 1.2rem;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+      box-shadow: var(--shadow);
+    }
+
+    .logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #08111d;
+      font-weight: 900;
+      font-size: 1rem;
+    }
+
+    .brand small { color: var(--muted); }
+
+    .progress-card,
+    .filter-card,
+    .nav-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+      box-shadow: var(--shadow);
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
+      margin: 0.6rem 0 0.5rem;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--primary), var(--primary-2));
+      transition: width 0.3s ease;
+    }
+
+    .nav-section-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #fff;
+      margin: 0.3rem 0 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .module-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      width: 100%;
+      padding: 0.85rem 0.9rem;
+      border-radius: 14px;
+      color: var(--muted);
+      border: 1px solid transparent;
+      transition: 0.25s ease;
+      margin-bottom: 0.45rem;
+      background: rgba(255,255,255,0.02);
+      cursor: pointer;
+    }
+
+    .module-link:hover,
+    .module-link.active {
+      color: var(--text);
+      border-color: rgba(108,227,183,0.25);
+      background: rgba(108,227,183,0.10);
+      transform: translateY(-1px);
+    }
+
+    .module-link.done { border-color: rgba(142,242,164,0.22); }
+
+    .module-chip {
+      font-size: 0.75rem;
+      padding: 0.2rem 0.45rem;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      color: #dce6ff;
+      white-space: nowrap;
+    }
+
+    .module-chip.done {
+      background: rgba(142,242,164,0.18);
+      color: #d7ffe4;
+    }
+
+    .search-input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      padding: 0.85rem 0.95rem;
+      outline: none;
+    }
+
+    .search-input::placeholder { color: #95a5c7; }
+
+    .main {
+      padding: 1.5rem;
+    }
+
+    .hero,
+    .module,
+    .summary-card {
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 1.5rem;
+      margin-bottom: 1.2rem;
+      display: grid;
+      grid-template-columns: 1.2fr 0.85fr;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.45rem 0.8rem;
+      border-radius: 999px;
+      background: rgba(108,227,183,0.12);
+      border: 1px solid rgba(108,227,183,0.20);
+      color: #dbfff2;
+      font-size: 0.9rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4vw, 3.4rem);
+      letter-spacing: -0.03em;
+    }
+
+    .hero-grid {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stat {
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1rem;
+      background: rgba(255,255,255,0.03);
+    }
+
+    .stat-number {
+      font-size: 1.7rem;
+      font-weight: 900;
+      color: var(--warning);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin-top: 1rem;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      padding: 0.9rem 1rem;
+      border-radius: 14px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: 0.25s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #07111e;
+      border-color: transparent;
+    }
+
+    .module {
+      padding: 1.3rem;
+      margin-bottom: 1rem;
+    }
+
+    .module.hidden { display: none; }
+
+    .module-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.6rem;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.35rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      color: #dbe6ff;
+      font-size: 0.8rem;
+      border: 1px solid var(--border);
+    }
+
+    .grid {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1rem;
+      background: rgba(255,255,255,0.03);
+    }
+
+    .card h3, .card h4 { color: #fff; }
+
+    .code-block {
+      background: #0a1326;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 1rem;
+      color: #dff5ff;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      margin: 0.8rem 0;
+    }
+
+    .checklist li,
+    .hint-list li { color: var(--muted); }
+
+    .practice-box,
+    .quiz-box,
+    .tip-box,
+    .flow-box {
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1rem;
+      background: rgba(255,255,255,0.03);
+      margin-top: 1rem;
+    }
+
+    .tip-box {
+      background: rgba(255,212,121,0.08);
+      border-color: rgba(255,212,121,0.18);
+      color: #ffeec5;
+    }
+
+    .flow-step {
+      padding: 0.85rem 1rem;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.03);
+      margin-bottom: 0.75rem;
+    }
+
+    .code-input {
+      width: 100%;
+      min-height: 160px;
+      resize: vertical;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: #09111f;
+      color: var(--text);
+      padding: 1rem;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .practice-actions,
+    .quiz-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin-top: 0.9rem;
+    }
+
+    .feedback {
+      margin-top: 0.9rem;
+      padding: 0.9rem;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04);
+      color: var(--muted);
+    }
+
+    .feedback.success {
+      background: rgba(142,242,164,0.10);
+      border-color: rgba(142,242,164,0.24);
+      color: #dfffe8;
+    }
+
+    .feedback.error {
+      background: rgba(255,154,154,0.10);
+      border-color: rgba(255,154,154,0.24);
+      color: #ffe2e2;
+    }
+
+    .quiz-option {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin-bottom: 0.7rem;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.03);
+      color: var(--text);
+      padding: 0.85rem 1rem;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .quiz-option:hover { background: rgba(84,199,255,0.08); }
+    .quiz-option.selected { border-color: rgba(84,199,255,0.30); background: rgba(84,199,255,0.10); }
+
+    .summary-card {
+      padding: 1.2rem;
+      margin-top: 1.2rem;
+    }
+
+    .accordion {
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      background: rgba(255,255,255,0.03);
+    }
+
+    .accordion + .accordion { margin-top: 0.8rem; }
+
+    .accordion-header {
+      width: 100%;
+      text-align: left;
+      padding: 1rem 1.1rem;
+      background: rgba(255,255,255,0.03);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .accordion-content {
+      display: none;
+      padding: 0 1.1rem 1.1rem;
+    }
+
+    .accordion.open .accordion-content { display: block; }
+
+    .mobile-bar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      padding: 0.9rem 1rem;
+      background: rgba(9, 14, 28, 0.92);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+    }
+
+    .mobile-title { font-weight: 800; }
+
+    @media (max-width: 1100px) {
+      .hero,
+      .grid-2,
+      .grid-3,
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 1fr; }
+      .mobile-bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+      .sidebar {
+        position: fixed;
+        inset: 64px auto 0 0;
+        width: min(92vw, 360px);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+        z-index: 1001;
+        background: rgba(10, 15, 30, 0.98);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .main { padding: 1rem; }
+      .hero h1 { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="mobile-bar">
+    <div class="mobile-title">Tutorial Spring Security</div>
+    <button class="btn" id="toggleSidebar">Módulos</button>
+  </div>
+
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="logo">SEC</div>
+        <div>
+          <div style="font-weight: 800;">Spring Security</div>
+          <small>Boot 3 + enfoque moderno</small>
+        </div>
+      </div>
+
+      <div class="progress-card">
+        <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;">
+          <strong>Tu progreso</strong>
+          <span id="progressText">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <p style="margin:0;">Completa módulos, prácticas y quizzes. Todo queda guardado en tu navegador.</p>
+      </div>
+
+      <div class="filter-card">
+        <div class="nav-section-title">Buscar módulo</div>
+        <input class="search-input" id="searchModules" type="text" placeholder="Ej: jwt, csrf, roles, filter chain..." />
+      </div>
+
+      <div class="nav-card">
+        <div class="nav-section-title">Módulos</div>
+        <div id="moduleList"></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section class="hero">
+        <div>
+          <div class="pill">🔐 Aprende seguridad real en Spring Boot</div>
+          <h1>Domina Spring Security por temas, módulos y práctica guiada</h1>
+          <p>
+            Esta mini plataforma interactiva te enseña cómo proteger aplicaciones Spring Boot usando el enfoque moderno:
+            <strong>SecurityFilterChain</strong>, autenticación, autorización, JWT, method security, CSRF, CORS, password encoding,
+            sesiones, pruebas y buenas prácticas de arquitectura.
+          </p>
+          <div class="toolbar">
+            <button class="btn btn-primary" data-jump="intro">Empezar ahora</button>
+            <button class="btn" data-jump="jwt">Ir a JWT</button>
+            <button class="btn" id="resetProgress">Reiniciar progreso</button>
+          </div>
+        </div>
+
+        <div class="hero-grid">
+          <div class="stat">
+            <div class="stat-number">9</div>
+            <div>Módulos principales</div>
+          </div>
+          <div class="stat">
+            <div class="stat-number">9</div>
+            <div>Prácticas guiadas</div>
+          </div>
+          <div class="stat">
+            <div class="stat-number">9</div>
+            <div>Mini quizzes</div>
+          </div>
+          <div class="stat">
+            <div class="stat-number">Boot 3</div>
+            <div>Enfoque moderno sin WebSecurityConfigurerAdapter</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="summary-card">
+        <h2>Arquitectura mental rápida de Spring Security</h2>
+        <p>Antes de entrar a detalle, esta es la visión de alto nivel que debes tener en la cabeza.</p>
+        <div class="flow-box">
+          <div class="flow-step"><strong>1.</strong> Llega una petición HTTP a tu aplicación.</div>
+          <div class="flow-step"><strong>2.</strong> La petición atraviesa la cadena de filtros de Spring Security.</div>
+          <div class="flow-step"><strong>3.</strong> Se autentica al usuario o token si aplica.</div>
+          <div class="flow-step"><strong>4.</strong> Se decide si puede acceder según reglas, roles o permisos.</div>
+          <div class="flow-step"><strong>5.</strong> Si todo está bien, la petición llega al controller; si no, se rechaza.</div>
+        </div>
+      </section>
+
+      <div id="modulesContainer"></div>
+    </main>
+  </div>
+
+  <script>
+    const modules = [
+      {
+        id: 'intro',
+        title: 'Módulo 1: Fundamentos de Spring Security',
+        level: 'Base',
+        keywords: ['intro', 'fundamentos', 'security', 'spring boot'],
+        summary: 'Entiende qué protege Spring Security y cuáles son sus piezas principales.',
+        theory: [
+          'Spring Security protege aplicaciones web y APIs gestionando autenticación, autorización y controles comunes como CSRF o manejo de sesiones.',
+          'Autenticación responde quién eres. Autorización responde qué puedes hacer.',
+          'En proyectos modernos con Spring Boot 3, la configuración normalmente gira alrededor de un bean SecurityFilterChain.'
+        ],
+        example: `@Bean\nSecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {\n    return http.build();\n}`,
+        tips: [
+          'Primero entiende la diferencia entre autenticación y autorización.',
+          'SecurityFilterChain es la base de la configuración moderna.',
+          'No empieces por JWT sin entender primero el flujo general.'
+        ],
+        practice: {
+          question: 'Escribe una frase corta que explique la diferencia entre autenticación y autorización.',
+          expected: [
+            'autenticacion es identificar al usuario y autorizacion es decidir que puede hacer',
+            'authentication identifies the user and authorization decides what the user can do'
+          ],
+          hint: 'Piensa en identidad primero y permisos después.',
+          mode: 'text'
+        },
+        quiz: {
+          question: '¿Qué componente es la base de la configuración moderna en Spring Security?',
+          options: ['WebSecurityConfigurerAdapter', 'SecurityFilterChain', 'JdbcTemplate', 'RestTemplate'],
+          answer: 1,
+          explanation: 'La configuración moderna suele definirse con un bean SecurityFilterChain.'
+        }
+      },
+      {
+        id: 'filter-chain',
+        title: 'Módulo 2: SecurityFilterChain y flujo de filtros',
+        level: 'Base',
+        keywords: ['filter chain', 'filters', 'httpsecurity', 'request flow'],
+        summary: 'Aprende cómo viaja una petición por la cadena de filtros y cómo se configuran reglas básicas.',
+        theory: [
+          'Spring Security usa una cadena de filtros para interceptar peticiones antes de que lleguen a tus endpoints.',
+          'HttpSecurity se usa para configurar autorizaciones, login, logout, sesión, CSRF, CORS y otros aspectos.',
+          'El orden de filtros importa, sobre todo cuando agregas filtros personalizados como uno de JWT.'
+        ],
+        example: `@Bean\nSecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {\n    http\n        .authorizeHttpRequests(auth -> auth\n            .requestMatchers("/public/**").permitAll()\n            .anyRequest().authenticated()\n        )\n        .httpBasic(Customizer.withDefaults());\n\n    return http.build();\n}`,
+        tips: [
+          'requestMatchers define reglas por ruta.',
+          'permitAll permite acceso sin autenticación.',
+          'anyRequest().authenticated() suele cerrar el resto por defecto.'
+        ],
+        practice: {
+          question: 'Escribe la regla para permitir acceso libre a /public/** y exigir autenticación al resto.',
+          expected: [
+            '.requestMatchers("/public/**").permitAll().anyRequest().authenticated()',
+            '.requestMatchers("/public/**").permitAll() .anyRequest().authenticated()'
+          ],
+          hint: 'Usa requestMatchers, permitAll y anyRequest().authenticated().',
+          mode: 'code'
+        },
+        quiz: {
+          question: '¿Qué regla suele dejar protegido todo lo demás?',
+          options: ['.allRequests().free()', '.anyRequest().authenticated()', '.permitAny()', '.requestAll().secured()'],
+          answer: 1,
+          explanation: 'anyRequest().authenticated() obliga autenticación para cualquier ruta no declarada antes.'
+        }
+      },
+      {
+        id: 'auth',
+        title: 'Módulo 3: Autenticación, UserDetailsService y PasswordEncoder',
+        level: 'Base',
+        keywords: ['authentication', 'userdetailsservice', 'passwordencoder', 'bcrypt'],
+        summary: 'Aprende cómo Spring Security carga usuarios y valida contraseñas.',
+        theory: [
+          'UserDetailsService permite cargar usuarios desde memoria, base de datos o cualquier fuente.',
+          'PasswordEncoder se usa para comparar contraseñas de forma segura sin guardar texto plano.',
+          'BCryptPasswordEncoder es una opción estándar y muy común para aplicaciones Spring.'
+        ],
+        example: `@Bean\nPasswordEncoder passwordEncoder() {\n    return new BCryptPasswordEncoder();\n}\n\n@Bean\nUserDetailsService userDetailsService(PasswordEncoder encoder) {\n    UserDetails admin = User.withUsername("admin")\n        .password(encoder.encode("123456"))\n        .roles("ADMIN")\n        .build();\n\n    return new InMemoryUserDetailsManager(admin);\n}`,
+        tips: [
+          'Nunca guardes contraseñas en texto plano.',
+          'BCrypt agrega hash fuerte y salt.',
+          'En producción normalmente UserDetailsService consulta tu base de datos.'
+        ],
+        practice: {
+          question: 'Escribe el bean para devolver un BCryptPasswordEncoder.',
+          expected: [
+            '@Bean PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }',
+            '@Bean\nPasswordEncoder passwordEncoder() {\n    return new BCryptPasswordEncoder();\n}'
+          ],
+          hint: 'Debe devolver PasswordEncoder y construir BCryptPasswordEncoder.',
+          mode: 'code'
+        },
+        quiz: {
+          question: '¿Qué componente cifra y compara contraseñas?',
+          options: ['UserDetailsService', 'PasswordEncoder', 'AuthenticationManagerResolver', 'DispatcherServlet'],
+          answer: 1,
+          explanation: 'PasswordEncoder es el encargado de codificar y verificar contraseñas.'
+        }
+      },
+      {
+        id: 'authorization',
+        title: 'Módulo 4: Autorización por rutas, roles y autoridades',
+        level: 'Intermedio',
+        keywords: ['roles', 'authorities', 'authorization', 'hasRole', 'hasAuthority'],
+        summary: 'Aprende a controlar acceso por endpoint usando roles y permisos.',
+        theory: [
+          'La autorización decide si un usuario autenticado puede acceder a un recurso.',
+          'hasRole("ADMIN") y hasAuthority("WRITE_PRODUCTS") no son lo mismo; role suele mapearse internamente con el prefijo ROLE_.',
+          'Puedes proteger rutas por tipo de usuario, módulo funcional o permisos específicos.'
+        ],
+        example: `http.authorizeHttpRequests(auth -> auth\n    .requestMatchers("/admin/**").hasRole("ADMIN")\n    .requestMatchers(HttpMethod.POST, "/products/**").hasAuthority("WRITE_PRODUCTS")\n    .anyRequest().authenticated()\n);`,
+        tips: [
+          'Usa roles para perfiles globales y authorities para permisos más finos.',
+          'No mezcles reglas sin una estrategia clara.',
+          'Empieza simple: public, user, admin; luego afinas permisos.'
+        ],
+        practice: {
+          question: 'Escribe una regla para que /admin/** solo pueda ser accedido por rol ADMIN.',
+          expected: [
+            '.requestMatchers("/admin/**").hasRole("ADMIN")',
+            '.requestMatchers("/admin/**").hasRole(\"ADMIN\")'
+          ],
+          hint: 'Usa requestMatchers y hasRole("ADMIN").',
+          mode: 'code'
+        },
+        quiz: {
+          question: '¿Qué método usarías para exigir el rol ADMIN en una ruta?',
+          options: ['hasPermission("ADMIN")', 'hasRole("ADMIN")', 'role("ADMIN")', 'requireRole("ADMIN")'],
+          answer: 1,
+          explanation: 'hasRole("ADMIN") es la forma común para restringir por rol.'
+        }
+      },
+      {
+        id: 'method-security',
+        title: 'Módulo 5: Method Security con @PreAuthorize',
+        level: 'Intermedio',
+        keywords: ['method security', 'preauthorize', 'service security', 'enablemethodsecurity'],
+        summary: 'Aprende a proteger métodos de servicio o controller con anotaciones.',
+        theory: [
+          'Method Security permite autorizar acceso a nivel de método, no solo por URL.',
+          'Se habilita comúnmente con @EnableMethodSecurity.',
+          '@PreAuthorize puede usar expresiones como hasRole, hasAuthority o validaciones sobre parámetros.'
+        ],
+        example: `@Configuration\n@EnableMethodSecurity\nclass MethodSecurityConfig { }\n\n@Service\nclass ProductService {\n\n    @PreAuthorize("hasRole('ADMIN')")\n    public void deleteProduct(Long id) {\n        // lógica\n    }\n}`,
+        tips: [
+          'Muy útil para reforzar seguridad en la capa de negocio.',
+          'No dependas solo de la seguridad por rutas si la lógica es sensible.',
+          'Combinar URL security + method security suele ser buena práctica.'
+        ],
+        practice: {
+          question: 'Escribe la anotación para que un método solo pueda ser ejecutado por ADMIN.',
+          expected: [
+            '@PreAuthorize("hasRole(\'ADMIN\')")',
+            '@PreAuthorize("hasRole(\"ADMIN\")")',
+            '@PreAuthorize("hasRole(\'ADMIN\')")'
+          ],
+          hint: 'Usa @PreAuthorize con hasRole.',
+          mode: 'code'
+        },
+        quiz: {
+          question: '¿Qué anotación se usa mucho para proteger métodos con expresiones?',
+          options: ['@Transactional', '@Validated', '@PreAuthorize', '@Bean'],
+          answer: 2,
+          explanation: '@PreAuthorize es una de las anotaciones más usadas para method security.'
+        }
+      },
+      {
+        id: 'jwt',
+        title: 'Módulo 6: JWT y APIs stateless',
+        level: 'Intermedio',
+        keywords: ['jwt', 'token', 'stateless', 'api', 'bearer'],
+        summary: 'Aprende por qué se usa JWT en APIs y cómo encaja con Spring Security.',
+        theory: [
+          'JWT se usa mucho en APIs para autenticación stateless: el servidor no necesita guardar sesión tradicional.',
+          'El cliente envía el token en el header Authorization con el esquema Bearer.',
+          'Normalmente se crea un filtro JWT que valida el token y carga la autenticación en el SecurityContext.'
+        ],
+        example: `http\n    .csrf(csrf -> csrf.disable())\n    .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))\n    .authorizeHttpRequests(auth -> auth\n        .requestMatchers("/auth/**").permitAll()\n        .anyRequest().authenticated()\n    );`,
+        tips: [
+          'Stateless no significa inseguro; significa que el servidor no usa sesión HTTP tradicional.',
+          'JWT no reemplaza autorización; solo transporta identidad y claims.',
+          'Protege bien la firma, expiración y el manejo del token.'
+        ],
+        practice: {
+          question: 'Escribe la línea para configurar la aplicación como STATELESS.',
+          expected: [
+            '.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))',
+            '.sessionManagement(session->session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))'
+          ],
+          hint: 'Usa sessionManagement y SessionCreationPolicy.STATELESS.',
+          mode: 'code'
+        },
+        quiz: {
+          question: '¿Dónde suele enviarse el JWT en una API?',
+          options: ['En el path de la URL', 'En Authorization: Bearer <token>', 'En el nombre del host', 'En el puerto'],
+          answer: 1,
+          explanation: 'Lo habitual es enviarlo en el header Authorization usando el esquema Bearer.'
+        }
+      },
+      {
+        id: 'csrf-cors',
+        title: 'Módulo 7: CSRF, CORS y sesión',
+        level: 'Intermedio',
+        keywords: ['csrf', 'cors', 'session', 'cookies', 'frontend'],
+        summary: 'Entiende cuándo deshabilitar CSRF, cómo configurar CORS y qué relación tiene con las sesiones.',
+        theory: [
+          'CSRF protege aplicaciones basadas en sesión y cookies frente a envíos no deseados desde otro origen.',
+          'En muchas APIs stateless con JWT, CSRF suele deshabilitarse porque no se depende de sesión clásica.',
+          'CORS controla qué orígenes pueden hacer peticiones a tu backend desde el navegador.'
+        ],
+        example: `http\n    .csrf(csrf -> csrf.disable())\n    .cors(Customizer.withDefaults());`,
+        tips: [
+          'No deshabilites CSRF sin entender antes el tipo de aplicación que tienes.',
+          'CORS no es un mecanismo de autenticación.',
+          'Frontend y backend separados casi siempre necesitan revisar CORS.'
+        ],
+        practice: {
+          question: 'Escribe la línea para deshabilitar CSRF en una API stateless.',
+          expected: [
+            '.csrf(csrf -> csrf.disable())',
+            '.csrf(csrf->csrf.disable())'
+          ],
+          hint: 'Usa csrf con una lambda y disable().',
+          mode: 'code'
+        },
+        quiz: {
+          question: '¿Qué controla CORS?',
+          options: ['El hashing de contraseñas', 'Los permisos entre orígenes en el navegador', 'La firma de JWT', 'Los índices SQL'],
+          answer: 1,
+          explanation: 'CORS decide qué orígenes del navegador pueden comunicarse con tu backend.'
+        }
+      },
+      {
+        id: 'exceptions',
+        title: 'Módulo 8: Manejo de errores 401 y 403',
+        level: 'Intermedio',
+        keywords: ['401', '403', 'authenticationentrypoint', 'accessdeniedhandler'],
+        summary: 'Aprende a responder correctamente cuando falla autenticación o autorización.',
+        theory: [
+          '401 suele indicar que el usuario no está autenticado o el token es inválido.',
+          '403 suele indicar que sí está autenticado, pero no tiene permiso suficiente.',
+          'Puedes personalizar estas respuestas con AuthenticationEntryPoint y AccessDeniedHandler.'
+        ],
+        example: `http.exceptionHandling(ex -> ex\n    .authenticationEntryPoint((request, response, authException) -> {\n        response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized");\n    })\n    .accessDeniedHandler((request, response, accessDeniedException) -> {\n        response.sendError(HttpServletResponse.SC_FORBIDDEN, "Forbidden");\n    })\n);`,
+        tips: [
+          'Diferenciar bien 401 y 403 mejora muchísimo el debug del frontend y del cliente API.',
+          'Respuestas JSON consistentes facilitan observabilidad y soporte.',
+          'No filtres demasiada información sensible en mensajes de error.'
+        ],
+        practice: {
+          question: 'Escribe cuál código HTTP corresponde a acceso denegado por falta de permisos: 401 o 403.',
+          expected: ['403', 'http 403', 'forbidden 403'],
+          hint: '401 es no autenticado; 403 es autenticado pero sin permiso.',
+          mode: 'text'
+        },
+        quiz: {
+          question: '¿Cuál código HTTP representa acceso denegado por autorización insuficiente?',
+          options: ['200', '401', '403', '500'],
+          answer: 2,
+          explanation: '403 Forbidden indica que el usuario no tiene permisos suficientes.'
+        }
+      },
+      {
+        id: 'testing',
+        title: 'Módulo 9: Testing y buenas prácticas',
+        level: 'Avanzando',
+        keywords: ['testing', 'spring security test', 'mockmvc', 'best practices'],
+        summary: 'Aprende a probar reglas de seguridad y a evitar errores típicos de arquitectura.',
+        theory: [
+          'Spring Security Test ayuda a simular usuarios, roles y contextos de autenticación en pruebas.',
+          'Con MockMvc puedes verificar si un endpoint devuelve 200, 401 o 403 según el caso.',
+          'Buenas prácticas: mínimo privilegio, contraseñas hash, separar autenticación de autorización y usar configuración clara.'
+        ],
+        example: `@Test\n@WithMockUser(roles = "ADMIN")\nvoid shouldAllowAdmin() throws Exception {\n    mockMvc.perform(get("/admin/dashboard"))\n        .andExpect(status().isOk());\n}`,
+        tips: [
+          'Prueba tanto casos felices como accesos prohibidos.',
+          'La seguridad que no se prueba tiende a romperse en cambios futuros.',
+          'Evita configuraciones mágicas difíciles de entender.'
+        ],
+        practice: {
+          question: 'Escribe la anotación más típica para simular un usuario en un test de Spring Security.',
+          expected: [
+            '@WithMockUser',
+            '@withmockuser'
+          ],
+          hint: 'Empieza con @With...',
+          mode: 'code'
+        },
+        quiz: {
+          question: '¿Qué utilería se usa mucho para simular usuarios en tests?',
+          options: ['@EnableJpaRepositories', '@WithMockUser', '@ComponentScan', '@JsonTest'],
+          answer: 1,
+          explanation: '@WithMockUser es muy usada en pruebas de seguridad con Spring.'
+        }
+      }
+    ];
+
+    const state = {
+      activeModule: 'intro',
+      progress: loadProgress(),
+      selectedQuizAnswers: loadSelectedAnswers()
+    };
+
+    const moduleList = document.getElementById('moduleList');
+    const modulesContainer = document.getElementById('modulesContainer');
+    const progressFill = document.getElementById('progressFill');
+    const progressText = document.getElementById('progressText');
+    const searchModules = document.getElementById('searchModules');
+    const sidebar = document.getElementById('sidebar');
+    const toggleSidebar = document.getElementById('toggleSidebar');
+
+    function loadProgress() {
+      try {
+        return JSON.parse(localStorage.getItem('spring-security-tutorial-progress')) || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveProgress() {
+      localStorage.setItem('spring-security-tutorial-progress', JSON.stringify(state.progress));
+      updateProgressUI();
+      renderModuleList(searchModules.value.trim().toLowerCase());
+    }
+
+    function loadSelectedAnswers() {
+      try {
+        return JSON.parse(localStorage.getItem('spring-security-tutorial-answers')) || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveSelectedAnswers() {
+      localStorage.setItem('spring-security-tutorial-answers', JSON.stringify(state.selectedQuizAnswers));
+    }
+
+    function normalizeValue(value) {
+      return value
+        .trim()
+        .replace(/\s+/g, ' ')
+        .replace(/[.;]+$/g, '')
+        .trim()
+        .toLowerCase();
+    }
+
+    function isPracticeSolved(id) {
+      return !!state.progress[id]?.practice;
+    }
+
+    function isQuizSolved(id) {
+      return !!state.progress[id]?.quiz;
+    }
+
+    function isModuleDone(id) {
+      return isPracticeSolved(id) && isQuizSolved(id);
+    }
+
+    function completedModulesCount() {
+      return modules.filter(m => isModuleDone(m.id)).length;
+    }
+
+    function updateProgressUI() {
+      const total = modules.length;
+      const done = completedModulesCount();
+      const percent = Math.round((done / total) * 100);
+      progressFill.style.width = `${percent}%`;
+      progressText.textContent = `${percent}%`;
+    }
+
+    function renderModuleList(filter = '') {
+      moduleList.innerHTML = '';
+      modules
+        .filter(m => {
+          const haystack = [m.title, m.summary, ...(m.keywords || [])].join(' ').toLowerCase();
+          return haystack.includes(filter);
+        })
+        .forEach(m => {
+          const button = document.createElement('button');
+          button.className = `module-link ${state.activeModule === m.id ? 'active' : ''} ${isModuleDone(m.id) ? 'done' : ''}`;
+          button.innerHTML = `
+            <span style="display:flex;flex-direction:column;align-items:flex-start;gap:0.2rem;">
+              <span style="font-weight:700;">${m.title}</span>
+              <span style="font-size:0.8rem;color:var(--muted);">${m.level}</span>
+            </span>
+            <span class="module-chip ${isModuleDone(m.id) ? 'done' : ''}">${isModuleDone(m.id) ? 'Listo' : 'Pendiente'}</span>
+          `;
+          button.addEventListener('click', () => {
+            showModule(m.id);
+            if (window.innerWidth <= 900) sidebar.classList.remove('open');
+          });
+          moduleList.appendChild(button);
+        });
+    }
+
+    function renderModules() {
+      modulesContainer.innerHTML = modules.map((m, index) => `
+        <section class="module ${m.id === state.activeModule ? '' : 'hidden'}" id="module-${m.id}">
+          <div class="module-head">
+            <div>
+              <h2>${m.title}</h2>
+              <p>${m.summary}</p>
+              <div class="tag-row">
+                <span class="tag">Nivel: ${m.level}</span>
+                <span class="tag">Tema ${index + 1}</span>
+                <span class="tag">Práctica interactiva</span>
+              </div>
+            </div>
+            <div class="tag">${isModuleDone(m.id) ? '✅ Completado' : '⏳ En progreso'}</div>
+          </div>
+
+          <div class="grid grid-2">
+            <div class="card">
+              <h3>Teoría clave</h3>
+              ${m.theory.map(t => `<p>${t}</p>`).join('')}
+            </div>
+            <div class="card">
+              <h3>Ejemplo</h3>
+              <pre class="code-block">${escapeHtml(m.example)}</pre>
+              <div class="tip-box">
+                <strong>Consejo:</strong>
+                <ul class="hint-list">
+                  ${m.tips.map(t => `<li>${t}</li>`).join('')}
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="practice-box">
+            <h3>Práctica del módulo</h3>
+            <p><strong>Reto:</strong> ${m.practice.question}</p>
+            <textarea class="code-input" id="practice-${m.id}" placeholder="Escribe aquí tu respuesta o fragmento de código..."></textarea>
+            <div class="practice-actions">
+              <button class="btn btn-primary" onclick="checkPractice('${m.id}')">Validar respuesta</button>
+              <button class="btn" onclick="showHint('${m.id}')">Ver pista</button>
+              <button class="btn" onclick="showSolution('${m.id}')">Mostrar ejemplo</button>
+              <button class="btn" onclick="markPracticeDone('${m.id}')">Marcar práctica como hecha</button>
+            </div>
+            <div class="feedback" id="practice-feedback-${m.id}">Tu feedback aparecerá aquí.</div>
+          </div>
+
+          <div class="quiz-box">
+            <h3>Quiz rápido</h3>
+            <p><strong>Pregunta:</strong> ${m.quiz.question}</p>
+            <div id="quiz-options-${m.id}">
+              ${m.quiz.options.map((option, optionIndex) => `
+                <button class="quiz-option ${state.selectedQuizAnswers[m.id] === optionIndex ? 'selected' : ''}" onclick="selectQuizOption('${m.id}', ${optionIndex})">${option}</button>
+              `).join('')}
+            </div>
+            <div class="quiz-actions">
+              <button class="btn btn-primary" onclick="checkQuiz('${m.id}')">Revisar quiz</button>
+              <button class="btn" onclick="markQuizDone('${m.id}')">Marcar quiz como hecho</button>
+            </div>
+            <div class="feedback" id="quiz-feedback-${m.id}">Selecciona una opción y revisa tu respuesta.</div>
+          </div>
+
+          <div style="margin-top: 1rem;">
+            <div class="accordion open">
+              <button class="accordion-header">Resumen rápido del módulo</button>
+              <div class="accordion-content">
+                <p>${m.summary}</p>
+                <p><strong>Lo que debes recordar:</strong> ${m.tips[0]}</p>
+              </div>
+            </div>
+            <div class="accordion">
+              <button class="accordion-header">Error típico de este tema</button>
+              <div class="accordion-content">
+                <p>
+                  El error más común aquí es copiar configuraciones sin entender el porqué. En seguridad, cuando algo se copia a ciegas,
+                  casi siempre termina generando bugs, accesos incorrectos o endpoints abiertos sin querer.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+      `).join('');
+
+      bindAccordions();
+    }
+
+    function bindAccordions() {
+      document.querySelectorAll('.accordion-header').forEach(header => {
+        header.addEventListener('click', () => {
+          header.parentElement.classList.toggle('open');
+        });
+      });
+    }
+
+    function showModule(id) {
+      state.activeModule = id;
+      document.querySelectorAll('.module').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`module-${id}`);
+      if (target) {
+        target.classList.remove('hidden');
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      renderModuleList(searchModules.value.trim().toLowerCase());
+    }
+
+    function escapeHtml(value) {
+      return value
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    window.checkPractice = function(id) {
+      const module = modules.find(m => m.id === id);
+      const textarea = document.getElementById(`practice-${id}`);
+      const feedback = document.getElementById(`practice-feedback-${id}`);
+      const user = normalizeValue(textarea.value);
+      const valid = module.practice.expected.some(ans => normalizeValue(ans) === user);
+
+      if (!textarea.value.trim()) {
+        feedback.className = 'feedback error';
+        feedback.textContent = 'Primero escribe una respuesta o fragmento de código.';
+        return;
+      }
+
+      if (valid) {
+        state.progress[id] = { ...(state.progress[id] || {}), practice: true };
+        saveProgress();
+        feedback.className = 'feedback success';
+        feedback.textContent = '¡Bien hecho! Tu respuesta coincide con una opción esperada.';
+        refreshCurrentModule();
+      } else {
+        feedback.className = 'feedback error';
+        feedback.textContent = 'Aún no coincide con la respuesta esperada. Revisa sintaxis, conceptos o la pista.';
+      }
+    };
+
+    window.showHint = function(id) {
+      const module = modules.find(m => m.id === id);
+      const feedback = document.getElementById(`practice-feedback-${id}`);
+      feedback.className = 'feedback';
+      feedback.textContent = `Pista: ${module.practice.hint}`;
+    };
+
+    window.showSolution = function(id) {
+      const module = modules.find(m => m.id === id);
+      const feedback = document.getElementById(`practice-feedback-${id}`);
+      feedback.className = 'feedback';
+      feedback.textContent = `Ejemplo válido: ${module.practice.expected[0]}`;
+    };
+
+    window.markPracticeDone = function(id) {
+      state.progress[id] = { ...(state.progress[id] || {}), practice: true };
+      saveProgress();
+      const feedback = document.getElementById(`practice-feedback-${id}`);
+      feedback.className = 'feedback success';
+      feedback.textContent = 'Práctica marcada como hecha.';
+      refreshCurrentModule();
+    };
+
+    window.selectQuizOption = function(id, optionIndex) {
+      state.selectedQuizAnswers[id] = optionIndex;
+      saveSelectedAnswers();
+      const container = document.getElementById(`quiz-options-${id}`);
+      [...container.querySelectorAll('.quiz-option')].forEach((button, index) => {
+        button.classList.toggle('selected', index === optionIndex);
+      });
+    };
+
+    window.checkQuiz = function(id) {
+      const module = modules.find(m => m.id === id);
+      const feedback = document.getElementById(`quiz-feedback-${id}`);
+      const selected = state.selectedQuizAnswers[id];
+
+      if (selected === undefined) {
+        feedback.className = 'feedback error';
+        feedback.textContent = 'Selecciona una opción antes de revisar el quiz.';
+        return;
+      }
+
+      if (selected === module.quiz.answer) {
+        state.progress[id] = { ...(state.progress[id] || {}), quiz: true };
+        saveProgress();
+        feedback.className = 'feedback success';
+        feedback.textContent = `Correcto. ${module.quiz.explanation}`;
+        refreshCurrentModule();
+      } else {
+        feedback.className = 'feedback error';
+        feedback.textContent = `No es correcto. ${module.quiz.explanation}`;
+      }
+    };
+
+    window.markQuizDone = function(id) {
+      state.progress[id] = { ...(state.progress[id] || {}), quiz: true };
+      saveProgress();
+      const feedback = document.getElementById(`quiz-feedback-${id}`);
+      feedback.className = 'feedback success';
+      feedback.textContent = 'Quiz marcado como hecho.';
+      refreshCurrentModule();
+    };
+
+    function refreshCurrentModule() {
+      renderModules();
+      showModule(state.activeModule);
+      updateProgressUI();
+      renderModuleList(searchModules.value.trim().toLowerCase());
+    }
+
+    searchModules.addEventListener('input', e => {
+      renderModuleList(e.target.value.trim().toLowerCase());
+    });
+
+    document.querySelectorAll('[data-jump]').forEach(button => {
+      button.addEventListener('click', () => showModule(button.dataset.jump));
+    });
+
+    document.getElementById('resetProgress').addEventListener('click', () => {
+      const confirmed = confirm('¿Seguro que quieres reiniciar el progreso guardado?');
+      if (!confirmed) return;
+      state.progress = {};
+      state.selectedQuizAnswers = {};
+      localStorage.removeItem('spring-security-tutorial-progress');
+      localStorage.removeItem('spring-security-tutorial-answers');
+      renderModules();
+      showModule('intro');
+      updateProgressUI();
+      renderModuleList('');
+    });
+
+    if (toggleSidebar) {
+      toggleSidebar.addEventListener('click', () => {
+        sidebar.classList.toggle('open');
+      });
+    }
+
+    renderModules();
+    renderModuleList();
+    updateProgressUI();
+    showModule(state.activeModule);
+  </script>
+</body>
+</html>
